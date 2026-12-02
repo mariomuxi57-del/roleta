@@ -1,0 +1,462 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Roleta do Amigo Oculto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/* Layout: coluna única de telemóvel. Escolher nome -> roleta grande ao centro -> resultado num cartão. A roleta é a única peça colorida; o resto fica sóbrio. */
+:root {
+  --bg: #F7F1F5;
+  --surface: #FFFFFF;
+  --ink: #2B1A26;
+  --muted: #6B5664;
+  --line: #E3D6DE;
+  --accent: #B3124F;
+  --accent-ink: #FFFFFF;
+  --rim: #2B1A26;
+  --pointer: #2B1A26;
+  --focus: #1A4FA0;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1A1118;
+    --surface: #261A23;
+    --ink: #F8ECF2;
+    --muted: #BEA6B6;
+    --line: #3C2B38;
+    --accent: #FF86B1;
+    --accent-ink: #2A0A18;
+    --rim: #3C2B38;
+    --pointer: #F8ECF2;
+    --focus: #8AB4FF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1A1118;
+  --surface: #261A23;
+  --ink: #F8ECF2;
+  --muted: #BEA6B6;
+  --line: #3C2B38;
+  --accent: #FF86B1;
+  --accent-ink: #2A0A18;
+  --rim: #3C2B38;
+  --pointer: #F8ECF2;
+  --focus: #8AB4FF;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 1.5rem 3rem;
+  -webkit-text-size-adjust: 100%;
+}
+.app { width: 100%; max-width: 30rem; margin-inline: auto; }
+.stack { display: flex; flex-direction: column; gap: 1.5rem; }
+.stack > * { min-width: 0; }
+
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 0;
+}
+h1 { font-size: clamp(2.1rem, 10vw, 2.9rem); line-height: 1; }
+h2 { font-size: clamp(1.6rem, 7vw, 2rem); line-height: 1.08; }
+p { margin: 0; }
+.lede, .lead { color: var(--muted); max-width: 36ch; }
+.kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.head { display: flex; flex-direction: column; gap: 0.5rem; }
+.sub { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; margin: 0; }
+
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.tile {
+  appearance: none;
+  display: flex; flex-direction: column; gap: 0.1rem;
+  text-align: left;
+  min-height: 4.25rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.tile:hover { border-color: var(--accent); }
+.tile:active { transform: scale(0.985); }
+.tile-name { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; line-height: 1.15; overflow-wrap: anywhere; }
+.tile-sur { color: var(--muted); font-size: 0.9rem; }
+.note { color: var(--muted); font-size: 0.92rem; max-width: 40ch; }
+
+.btn {
+  appearance: none;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.9rem 1.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 1.05rem var(--font-body);
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.5; cursor: default; }
+.link {
+  appearance: none;
+  align-self: flex-start;
+  background: none; border: 0; padding: 0.25rem 0;
+  color: var(--muted);
+  font: inherit; font-size: 0.95rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link:disabled { opacity: 0.4; cursor: default; }
+:is(.tile, .btn, .link):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.wheel-wrap { position: relative; width: min(100%, 22.5rem); aspect-ratio: 1; margin-inline: auto; margin-block: 0.5rem; }
+.rim {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 0.5rem solid var(--rim);
+  overflow: hidden;
+  box-shadow: 0 0.5rem 1.5rem rgba(43, 26, 38, 0.2);
+}
+.rim canvas {
+  display: block; width: 100%; height: 100%;
+  transition: transform 5.6s cubic-bezier(0.1, 0.62, 0.08, 1);
+  will-change: transform;
+}
+.pointer {
+  position: absolute; top: -0.55rem; left: 50%; z-index: 2;
+  width: 0; height: 0;
+  transform: translateX(-50%);
+  border-left: 0.9rem solid transparent;
+  border-right: 0.9rem solid transparent;
+  border-top: 1.7rem solid var(--pointer);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.hub {
+  position: absolute; left: 50%; top: 50%; z-index: 1;
+  width: 19%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--surface);
+  border: 0.4rem solid var(--rim);
+}
+.hub::after {
+  content: ""; position: absolute; inset: 28%;
+  border-radius: 50%; background: var(--accent);
+}
+
+.recap { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.recap li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.recap .lbl { color: var(--muted); min-width: 0; }
+.recap .val { font-weight: 700; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+
+.result {
+  display: flex; flex-direction: column; gap: 0.4rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  animation: rise 0.45s ease-out both;
+}
+.result .who {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 8.5vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin-bottom: 0.75rem;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .result { animation: none; }
+  .rim canvas { transition-duration: 0.01s; }
+  .tile { transition: none; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+
+<main class="app">
+  <section id="screen-pick" class="stack">
+    <div class="head">
+      <h1>Roleta do Amigo Oculto</h1>
+      <p class="lede">Escolhe o teu nome, gira a roleta e descobre a quem vais dar a prenda. O resultado é só teu: não mostres o ecrã a ninguém.</p>
+    </div>
+    <div class="head">
+      <h2 class="sub">Quem és tu?</h2>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <p class="note" id="pick-note"></p>
+  </section>
+
+  <section id="screen-spin" class="stack" hidden>
+    <button class="link" id="backBtn" type="button">← Escolher outro nome</button>
+    <div class="head">
+      <p class="kicker" id="spin-kicker"></p>
+      <h2 id="spin-title"></h2>
+      <p class="lead" id="spin-lead"></p>
+    </div>
+    <div class="wheel-wrap">
+      <div class="pointer" aria-hidden="true"></div>
+      <div class="rim"><canvas id="wheel" width="720" height="720" role="img" aria-label="Roleta com os nomes dos participantes"></canvas></div>
+      <div class="hub" aria-hidden="true"></div>
+    </div>
+    <ul class="recap" id="spin-recap" hidden></ul>
+    <div id="spinArea"><button class="btn" id="spinBtn" type="button">Girar a roleta</button></div>
+    <div class="result" id="result" hidden>
+      <p class="kicker" id="result-kicker"></p>
+      <p class="who" id="result-name"></p>
+      <button class="btn" id="nextBtn" type="button"></button>
+    </div>
+  </section>
+
+  <section id="screen-done" class="stack" hidden>
+    <div class="head">
+      <p class="kicker">Resumo secreto</p>
+      <h2 id="done-title"></h2>
+      <p class="lead">Guarda estes nomes só para ti. Se voltares a abrir esta página e escolheres o teu nome, vês o mesmo resultado.</p>
+    </div>
+    <ul class="recap" id="done-list"></ul>
+    <button class="btn" id="hideBtn" type="button">Esconder e passar a vez</button>
+  </section>
+
+  <p class="sr-only" id="live" aria-live="polite"></p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var PEOPLE = [
+    { id: 'mario',    first: 'Mario',    sur: 'Muxiri',  full: 'Mario Muxiri',    spins: true },
+    { id: 'mara',     first: 'Mara',     sur: 'Muxiri',  full: 'Mara Muxiri',     spins: true },
+    { id: 'marlicio', first: 'Marlicio', sur: 'Muxiri',  full: 'Marlicio Muxiri', spins: true },
+    { id: 'claudia',  first: 'Claudia',  sur: 'Bezerra', full: 'Claudia Bezerra', spins: true },
+    { id: 'irene',    first: 'Irene',    sur: 'Ramalho', full: 'Irene Ramalho',   spins: true },
+    { id: 'decia',    first: 'Decia',    sur: 'Coque',   full: 'Decia Coque',     spins: true },
+    { id: 'delson',   first: 'Delson',   sur: 'Claudio', full: 'Delson Claudio',  spins: true },
+    { id: 'amelia',   first: 'Amelia',   sur: 'Gizela',  full: 'Amelia Gizela',   spins: true },
+    { id: 'decio',    first: 'Decio',    sur: 'Coque',   full: 'Decio Coque',     spins: false },
+    { id: 'kiene',    first: 'Kiene',    sur: 'Capapa',  full: 'Kiene Capapa',    spins: false },
+    { id: 'kiary',    first: 'Kiary',    sur: 'Capapa',  full: 'Kiary Capapa',    spins: false }
+  ];
+  var byId = {};
+  PEOPLE.forEach(function (p) { byId[p.id] = p; });
+
+  var PLAN_B64 = 'eyJhIjp7Im1hcmlvIjpbWyJtYXJpbyIsImFtZWxpYSJdXSwibWFyYSI6W1sibWFyYSIsImlyZW5lIl1dLCJtYXJsaWNpbyI6W1sibWFybGljaW8iLCJtYXJpbyJdXSwiY2xhdWRpYSI6W1siY2xhdWRpYSIsImtpYXJ5Il0sWyJraWVuZSIsImRlY2lvIl1dLCJpcmVuZSI6W1siaXJlbmUiLCJkZWNpYSJdLFsia2lhcnkiLCJkZWxzb24iXV0sImRlY2lhIjpbWyJkZWNpYSIsIm1hcmxpY2lvIl0sWyJkZWNpbyIsImNsYXVkaWEiXV0sImRlbHNvbiI6W1siZGVsc29uIiwibWFyYSJdXSwiYW1lbGlhIjpbWyJhbWVsaWEiLCJraWVuZSJdXX19';
+  var PLAN = { a: {} };
+  try { PLAN = JSON.parse(atob(PLAN_B64)); } catch (e) { PLAN = { a: {} }; }
+
+  var WHEEL_COLORS = ['#C2185B', '#00796B', '#BF360C', '#1A4FA0', '#6A1B9A', '#2E7D32'];
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function $(s) { return document.querySelector(s); }
+  function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return (h >>> 0).toString(36); }
+  function shuffle(a) {
+    var b = a.slice();
+    for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; }
+    return b;
+  }
+  function listPt(items) {
+    if (items.length < 2) return items.join('');
+    return items.slice(0, -1).join(', ') + ' e ' + items[items.length - 1];
+  }
+
+  var STORE = 'roleta-ao-' + hash(PLAN_B64);
+  function readProgress() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
+  function writeProgress(p) { try { localStorage.setItem(STORE, JSON.stringify(p)); } catch (e) { /* sem armazenamento: a roleta repete o mesmo resultado */ } }
+
+  var state = { id: null, turns: [], turn: 0, spinning: false, cands: [], labels: [], rotation: 0 };
+  var canvas = $('#wheel');
+  var screens = { pick: $('#screen-pick'), spin: $('#screen-spin'), done: $('#screen-done') };
+
+  function show(name) {
+    Object.keys(screens).forEach(function (k) { screens[k].hidden = (k !== name); });
+    try { window.scrollTo(0, 0); } catch (e) { /* ignorar */ }
+  }
+
+  function labelFor(turn) {
+    return turn[0] === state.id ? 'O teu amigo oculto' : 'O amigo oculto de ' + byId[turn[0]].first;
+  }
+
+  function renderRecap(el, turns) {
+    el.textContent = '';
+    turns.forEach(function (t) {
+      var li = document.createElement('li');
+      var l = document.createElement('span'); l.className = 'lbl'; l.textContent = labelFor(t);
+      var v = document.createElement('span'); v.className = 'val'; v.textContent = byId[t[1]].full;
+      li.appendChild(l); li.appendChild(v); el.appendChild(li);
+    });
+    el.hidden = turns.length === 0;
+  }
+
+  function drawWheel(labels) {
+    var S = canvas.width, c = S / 2, R = c - 2, n = labels.length, seg = Math.PI * 2 / n;
+    var ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, S, S);
+    var cols = labels.map(function (_, i) { return WHEEL_COLORS[i % WHEEL_COLORS.length]; });
+    if (n > 1 && cols[n - 1] === cols[0]) cols[n - 1] = WHEEL_COLORS[(n + 2) % WHEEL_COLORS.length];
+    labels.forEach(function (_, i) {
+      var a0 = -Math.PI / 2 + i * seg;
+      ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, R, a0, a0 + seg); ctx.closePath();
+      ctx.fillStyle = cols[i]; ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.stroke();
+    });
+    labels.forEach(function (name, i) {
+      var mid = -Math.PI / 2 + (i + 0.5) * seg;
+      ctx.save(); ctx.translate(c, c); ctx.rotate(mid);
+      ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      var fs = 44, maxW = R * 0.58;
+      ctx.font = '700 ' + fs + 'px Figtree, system-ui, sans-serif';
+      while (ctx.measureText(name).width > maxW && fs > 24) { fs -= 2; ctx.font = '700 ' + fs + 'px Figtree, system-ui, sans-serif'; }
+      ctx.fillText(name, R - 34, 0);
+      ctx.restore();
+    });
+  }
+
+  function resetWheel() {
+    canvas.style.transition = 'none';
+    canvas.style.transform = 'rotate(0deg)';
+    state.rotation = 0;
+    void canvas.offsetWidth;
+    canvas.style.transition = '';
+  }
+
+  function startTurn(i) {
+    state.turn = i;
+    state.spinning = false;
+    var turn = state.turns[i];
+    var forId = turn[0], targetId = turn[1];
+    var taken = state.turns.slice(0, i).map(function (t) { return t[1]; });
+    var cands = PEOPLE.filter(function (p) {
+      return p.id !== state.id && p.id !== forId && taken.indexOf(p.id) === -1;
+    });
+    if (!cands.some(function (p) { return p.id === targetId; })) cands.push(byId[targetId]);
+    state.cands = shuffle(cands);
+    state.labels = state.cands.map(function (p) { return p.first; });
+
+    var me = byId[state.id], own = (forId === state.id), total = state.turns.length;
+    $('#spin-kicker').textContent = (total > 1 ? 'Volta ' + (i + 1) + ' de ' + total + ' · ' : '') + (own ? 'A tua volta' : 'Em nome de ' + byId[forId].first);
+    $('#spin-title').textContent = 'Olá, ' + me.first;
+    $('#spin-lead').textContent = own
+      ? 'Gira a roleta e descobre a quem vais dar a prenda.'
+      : byId[forId].first + ' não tem telemóvel, por isso giras tu em nome de ' + byId[forId].first + '. O nome que sair é a pessoa que vais presentear por ele(a).';
+    renderRecap($('#spin-recap'), state.turns.slice(0, i));
+    drawWheel(state.labels);
+    resetWheel();
+    $('#result').hidden = true;
+    $('#spinArea').hidden = false;
+    $('#spinBtn').disabled = false;
+    $('#backBtn').disabled = false;
+    show('spin');
+  }
+
+  function showDone() {
+    $('#done-title').textContent = 'Tudo girado, ' + byId[state.id].first;
+    renderRecap($('#done-list'), state.turns);
+    show('done');
+  }
+
+  function enter(id) {
+    state.id = id;
+    state.turns = (PLAN.a && PLAN.a[id]) || [];
+    if (!state.turns.length) return;
+    var done = Math.min(readProgress()[id] || 0, state.turns.length);
+    if (done >= state.turns.length) { showDone(); } else { startTurn(done); }
+  }
+
+  function reveal() {
+    var turn = state.turns[state.turn];
+    var target = byId[turn[1]];
+    var prog = readProgress();
+    prog[state.id] = Math.max(prog[state.id] || 0, state.turn + 1);
+    writeProgress(prog);
+    var last = state.turn + 1 >= state.turns.length;
+    $('#result-kicker').textContent = labelFor(turn) + ' é';
+    $('#result-name').textContent = target.full;
+    $('#nextBtn').textContent = last ? 'Ver o resumo' : 'Girar a próxima volta';
+    $('#spinArea').hidden = true;
+    $('#result').hidden = false;
+    $('#live').textContent = labelFor(turn) + ' é ' + target.full;
+    state.spinning = false;
+    $('#backBtn').disabled = false;
+  }
+
+  function onSpin() {
+    if (state.spinning) return;
+    state.spinning = true;
+    $('#spinBtn').disabled = true;
+    $('#backBtn').disabled = true;
+    var targetId = state.turns[state.turn][1];
+    var idx = state.cands.findIndex(function (p) { return p.id === targetId; });
+    var n = state.cands.length, seg = 360 / n;
+    var jitter = (Math.random() - 0.5) * seg * 0.6;
+    var base = -((idx + 0.5) * seg) + jitter;
+    var delta = (((base - state.rotation) % 360) + 360) % 360;
+    var full = 360 * (reduce ? 1 : 5 + Math.floor(Math.random() * 3));
+    state.rotation += full + delta;
+
+    var finished = false, timer = null;
+    function done() {
+      if (finished) return;
+      finished = true;
+      canvas.removeEventListener('transitionend', onEnd);
+      clearTimeout(timer);
+      reveal();
+    }
+    function onEnd(e) { if (e.target === canvas && e.propertyName === 'transform') done(); }
+    canvas.addEventListener('transitionend', onEnd);
+    timer = setTimeout(done, reduce ? 400 : 6400);
+    canvas.style.transition = reduce ? 'transform 0.01s linear' : '';
+    requestAnimationFrame(function () { canvas.style.transform = 'rotate(' + state.rotation + 'deg)'; });
+  }
+
+  var grid = $('#tiles');
+  PEOPLE.filter(function (p) { return p.spins; }).forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'tile'; b.id = 'tile-' + p.id;
+    var n = document.createElement('span'); n.className = 'tile-name'; n.textContent = p.first;
+    var s = document.createElement('span'); s.className = 'tile-sur'; s.textContent = p.sur;
+    b.appendChild(n); b.appendChild(s);
+    b.addEventListener('click', function () { enter(p.id); });
+    grid.appendChild(b);
+  });
+  var minors = PEOPLE.filter(function (p) { return !p.spins; }).map(function (p) { return p.first; });
+  $('#pick-note').textContent = listPt(minors) + ' não têm telemóvel mas também entram no sorteio. Por isso, algumas pessoas giram uma volta extra em nome deles.';
+
+  $('#spinBtn').addEventListener('click', onSpin);
+  $('#nextBtn').addEventListener('click', function () {
+    if (state.turn + 1 < state.turns.length) { startTurn(state.turn + 1); } else { showDone(); }
+  });
+  $('#backBtn').addEventListener('click', function () { if (!state.spinning) show('pick'); });
+  $('#hideBtn').addEventListener('click', function () { state.id = null; show('pick'); });
+})();
+</script>
+
+</body></html>
